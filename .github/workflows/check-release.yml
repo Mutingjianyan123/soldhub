@@ -1,0 +1,39 @@
+name: Verify published downloads
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-downloads:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download public release and verify every asset
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'Jianlian-Release-Check' }
+          $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/Mutingjianyan123/soldhub/releases/latest' -Headers $headers
+          if ($release.draft -or $release.tag_name -ne 'v1.0.0') { throw 'Unexpected published release.' }
+          foreach ($name in @('Jianlian-Windows-1.0.0.zip', 'Jianlian-1.0.0.apk', 'SHA256.txt', 'install.ps1', 'install.cmd')) {
+            $asset = $release.assets | Where-Object name -eq $name | Select-Object -First 1
+            if (!$asset) { throw "Missing asset $name" }
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $name
+            if ((Get-Item -LiteralPath $name).Length -ne $asset.size) { throw "Wrong size for $name" }
+            $hash = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($asset.digest -and $asset.digest -ne ('sha256:' + $hash)) { throw "Wrong digest for $name" }
+            Write-Output "PASS public download and digest: $name"
+          }
+          foreach ($line in Get-Content -LiteralPath SHA256.txt) {
+            if ($line -notmatch '^([0-9A-Fa-f]{64})\s+(.+)$') { throw 'Invalid checksum entry.' }
+            $expected = $Matches[1]
+            $file = $Matches[2]
+            if ($file -notin @('Jianlian-Windows-1.0.0.zip', 'Jianlian-1.0.0.apk')) { throw 'Unexpected checksum filename.' }
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw "Checksum mismatch: $file" }
+          }
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/Mutingjianyan123/soldhub/main/install.ps1' -OutFile raw-install.ps1
+          if ((Get-FileHash -LiteralPath raw-install.ps1).Hash -ne (Get-FileHash -LiteralPath install.ps1).Hash) { throw 'Published installer differs from main.' }
+          Write-Output 'PASS SHA256.txt and one-command installation entry'
