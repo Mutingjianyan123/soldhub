@@ -7,6 +7,7 @@ New-Item -ItemType Directory -Path $Release -Force | Out-Null
 Copy-Item -LiteralPath "$Root\plugin" -Destination "$stage\Jianlian" -Recurse
 $folder="$stage\Jianlian"
 if(!(Test-Path -LiteralPath "$Build\plugin-runtime\Jianlian.exe")){throw 'Run tools/build-windows.ps1 before packaging.'}
+New-Item -ItemType Directory -Path "$folder\plugins\jianlian\bin" -Force | Out-Null
 Copy-Item -Path "$Build\plugin-runtime\*" -Destination "$folder\plugins\jianlian\bin" -Recurse -Force
 # install.ps1 resolves the actual executable path on the destination PC.
 [IO.File]::WriteAllText("$folder\plugins\jianlian\.mcp.json",'{"mcpServers":{"jianlian":{"command":"./bin/Jianlian.exe","args":["--mcp"]}}}')
