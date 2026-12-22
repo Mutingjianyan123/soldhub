@@ -1,0 +1,20 @@
+{
+  "name": "jianlian-local",
+  "interface": {
+    "displayName": "简连 · 本机插件"
+  },
+  "plugins": [
+    {
+      "name": "jianlian",
+      "source": {
+        "source": "local",
+        "path": "./plugins/jianlian"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

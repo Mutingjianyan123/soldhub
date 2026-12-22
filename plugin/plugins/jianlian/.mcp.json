@@ -1,0 +1,10 @@
+{
+    "mcpServers":  {
+                       "jianlian":  {
+                                        "args":  [
+                                                     "--mcp"
+                                                 ],
+                                        "command":  "./bin/Jianlian.exe"
+                                    }
+                   }
+}

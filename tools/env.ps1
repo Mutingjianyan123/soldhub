@@ -1,0 +1,25 @@
+$Root=Split-Path $PSScriptRoot -Parent
+$Build=Join-Path $Root '.build'
+$env:DOTNET_CLI_HOME=Join-Path $Build 'dotnet-home'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+$env:DOTNET_NOLOGO='1'
+$env:NUGET_PACKAGES=Join-Path $Build 'nuget'
+$localJdk=Join-Path $Build 'jdk21'
+if(Test-Path -LiteralPath $localJdk){$env:JAVA_HOME=(Get-ChildItem -Directory -LiteralPath $localJdk | Select-Object -First 1).FullName}
+if(!$env:JAVA_HOME -or !(Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")){throw 'Set JAVA_HOME to a JDK 21 installation.'}
+$localSdk=Join-Path $Build 'sdk'
+if(Test-Path -LiteralPath $localSdk){$env:ANDROID_SDK_ROOT=$localSdk}
+$env:ANDROID_HOME=$env:ANDROID_SDK_ROOT
+$env:ANDROID_USER_HOME=Join-Path $Build 'emu-home'
+$env:ANDROID_EMULATOR_HOME=$env:ANDROID_USER_HOME
+$env:ANDROID_AVD_HOME=Join-Path $env:ANDROID_USER_HOME 'avd'
+$env:ANDROID_ADB_SERVER_PORT='5147'
+$env:ADB_SERVER_SOCKET='tcp:localhost:5147'
+$env:PATH=$env:JAVA_HOME+'\bin;'+$env:ANDROID_HOME+'\platform-tools;'+$env:PATH
+$SdkTools=Join-Path $Build 'tools\android-16'
+$AndroidJar=Join-Path $Build 'platform\android-36\android.jar'
+$Adb=Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
+$Emu=Join-Path $env:ANDROID_HOME 'emulator\emulator.exe'
+$Device='emulator-5592'
+$Release=Join-Path $Root 'release'
+$Py='python.exe'

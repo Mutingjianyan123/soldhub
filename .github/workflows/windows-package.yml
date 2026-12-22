@@ -1,0 +1,31 @@
+name: Build Windows package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build Windows plugin and bundled runtimes
+        run: ./tools/build-windows.ps1
+      - name: Package Windows plugin
+        run: ./tools/package.ps1 -WindowsOnly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jianlian-Windows
+          path: |
+            release/Jianlian-Windows-*.zip
+            release/SHA256.txt
+          if-no-files-found: error

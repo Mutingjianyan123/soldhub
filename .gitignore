@@ -1,0 +1,14 @@
+.build/
+.keys/
+**/bin/
+**/obj/
+release/
+*.pfx
+*.jks
+*.keystore
+*.user
+*.dpapi
+*.p12
+*.log
+*.apk
+*.zip
